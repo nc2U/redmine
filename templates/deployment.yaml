@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "redmine-chart.fullname" . }}
+  labels:
+    {{- include "redmine-chart.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount | default 1 }}
+  selector:
+    matchLabels:
+      {{- include "redmine-chart.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "redmine-chart.selectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: redmine
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: REDMINE_DB_POSTGRES
+              value: {{ include "redmine-chart.fullname" . }}-postgres
+            - name: REDMINE_DB_USERNAME
+              value: {{ .Values.postgresql.auth.username | quote }}
+            - name: REDMINE_DB_PASSWORD
+              value: {{ .Values.postgresql.auth.password | quote }}
+            - name: REDMINE_DB_DATABASE
+              value: {{ .Values.postgresql.auth.database | quote }}
+          ports:
+            - name: http
+              containerPort: 3000
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 60
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: redmine-data
+              mountPath: /usr/src/redmine/files
+      volumes:
+        - name: redmine-data
+          {{- if .Values.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ include "redmine-chart.fullname" . }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}

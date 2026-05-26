@@ -1,0 +1,14 @@
+{{- if .Values.postgresql.persistence.enabled -}}
+kind: PersistentVolumeClaim
+apiVersion: v1
+metadata:
+  name: {{ include "redmine-chart.fullname" . }}-postgres
+  labels:
+    {{- include "redmine-chart.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - {{ .Values.postgresql.persistence.accessMode | quote }}
+  resources:
+    requests:
+      storage: {{ .Values.postgresql.persistence.size | quote }}
+{{- end -}}
