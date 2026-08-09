@@ -14,6 +14,21 @@ spec:
       labels:
         {{- include "redmine-chart.selectorLabels" . | nindent 8 }}
     spec:
+      {{- if .Values.configuration.enabled }}
+      initContainers:
+        - name: redmine-config-init
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              cp /config/configuration.yml /config-target/configuration.yml
+          volumeMounts:
+            - name: redmine-configuration
+              mountPath: /config
+            - name: redmine-config
+              mountPath: /config-target
+      {{- end }}
       containers:
         - name: redmine
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
@@ -49,10 +64,9 @@ spec:
             - name: redmine-data
               mountPath: /usr/src/redmine/files
             {{- if .Values.configuration.enabled }}
-            - name: redmine-configuration
+            - name: redmine-config
               mountPath: /usr/src/redmine/config/configuration.yml
               subPath: configuration.yml
-              readOnly: true
             {{- end }}
       volumes:
         - name: redmine-data
@@ -63,6 +77,8 @@ spec:
           emptyDir: {}
           {{- end }}
         {{- if .Values.configuration.enabled }}
+        - name: redmine-config
+          emptyDir: {}
         - name: redmine-configuration
           configMap:
             name: {{ include "redmine-chart.fullname" . }}-configuration
