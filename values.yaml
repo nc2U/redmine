@@ -47,3 +47,15 @@ resources:
   requests:
     cpu: 100m
     memory: 256Mi
+
+# Redmine configuration.yml injection via ConfigMap
+configuration:
+  enabled: true
+  smtp:
+    address: "smtp.example.com"
+    port: 587
+    domain: "example.com"
+    authentication: "plain"  # will render as :plain in configuration.yml
+    user_name: "redmine@example.com"
+    password: "비밀번호"
+    enable_starttls_auto: true

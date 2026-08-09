@@ -48,6 +48,12 @@ spec:
           volumeMounts:
             - name: redmine-data
               mountPath: /usr/src/redmine/files
+            {{- if .Values.configuration.enabled }}
+            - name: redmine-configuration
+              mountPath: /usr/src/redmine/config/configuration.yml
+              subPath: configuration.yml
+              readOnly: true
+            {{- end }}
       volumes:
         - name: redmine-data
           {{- if .Values.persistence.enabled }}
@@ -56,3 +62,11 @@ spec:
           {{- else }}
           emptyDir: {}
           {{- end }}
+        {{- if .Values.configuration.enabled }}
+        - name: redmine-configuration
+          configMap:
+            name: {{ include "redmine-chart.fullname" . }}-configuration
+            items:
+              - key: configuration.yml
+                path: configuration.yml
+        {{- end }}

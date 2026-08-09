@@ -1,0 +1,21 @@
+{{- if .Values.configuration.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "redmine-chart.fullname" . }}-configuration
+  labels:
+    {{- include "redmine-chart.labels" . | nindent 4 }}
+data:
+  configuration.yml: |-
+    production:
+      email_delivery:
+        delivery_method: :smtp
+        smtp_settings:
+          address: "{{ .Values.configuration.smtp.address }}"
+          port: {{ .Values.configuration.smtp.port }}
+          domain: "{{ .Values.configuration.smtp.domain }}"
+          authentication: :{{ .Values.configuration.smtp.authentication }}
+          user_name: "{{ .Values.configuration.smtp.user_name }}"
+          password: "{{ .Values.configuration.smtp.password }}"
+          enable_starttls_auto: {{ .Values.configuration.smtp.enable_starttls_auto }}
+{{- end }}
